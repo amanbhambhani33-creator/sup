@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-electric-blue: #1838E8;
+  --color-coral-orange: #FF6548;
+  --color-fresh-lime: #A5E65A;
+  --color-creative-violet: #8657E8;
+  --color-deep-navy: #101D35;
+  --color-pure-white: #FFFFFF;
+  --color-ice-white: #F5F8FC;
+  --color-charcoal: #202431;
+  --color-slate-grey: #596579;
+  --color-light-border: #E5EAF2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: #101D35;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 0.14vw + 0.96rem, 1.125rem);
+    line-height: 1.65;
+    color: #596579;
+    background-color: #FFFFFF;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: #101D35;
+    text-wrap: balance;
+  }
+}
+
+/* Editorial Display Type Scale (clamp)
+   Mobile -> Desktop:
+   Hero: 38-48px -> 64-84px
+   Main Headings: 30-38px -> 44-60px
+   Secondary Headings: 19-23px -> 24-30px
+   Body: 16-17px -> 17-18px
+*/
+.type-hero {
+  font-family: var(--font-heading);
+  font-size: clamp(2.375rem, 3.6vw + 1.35rem, 5.125rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-h1-page {
+  font-family: var(--font-heading);
+  font-size: clamp(2.125rem, 2.5vw + 1.25rem, 3.875rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.875rem, 2vw + 1.2rem, 3.625rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.type-h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.1875rem, 0.65vw + 1rem, 1.875rem);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+.type-body {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.14vw + 0.96rem, 1.125rem);
+  line-height: 1.65;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial highlighter sweep inspired by modern studio typography */
+.highlight-lime {
+  background: linear-gradient(120deg, rgba(165, 230, 90, 0.95) 0%, rgba(165, 230, 90, 0.95) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 42%;
+  background-position: 0 88%;
+  padding-inline: 0.14em;
+}
+
+.highlight-coral {
+  background: linear-gradient(120deg, rgba(255, 101, 72, 0.25) 0%, rgba(255, 101, 72, 0.25) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 42%;
+  background-position: 0 88%;
+  padding-inline: 0.12em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

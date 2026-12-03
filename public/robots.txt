@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://supremefinal.vercel.app/sitemap.xml
