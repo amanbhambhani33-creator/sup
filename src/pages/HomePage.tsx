@@ -392,12 +392,20 @@ export default function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const heroArtRef = useRef<HTMLDivElement>(null);
   const heroParallaxRef = useRef<HTMLDivElement>(null);
+  const servicesSectionRef = useRef<HTMLDivElement>(null);
+  const growthSectionRef = useRef<HTMLDivElement>(null);
+  const manuallyClosedServicesRef = useRef<Set<number>>(new Set());
 
   const [heroLineOneDone, setHeroLineOneDone] = useState(false);
   const [heroLineTwoDone, setHeroLineTwoDone] = useState(false);
 
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
-  const [mobileExpandedService, setMobileExpandedService] = useState<number | null>(0);
+  const [openedServices, setOpenedServices] = useState<Set<number>>(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? new Set(EDITORIAL_SERVICES.map((_, i) => i))
+      : new Set([0])
+  );
   const [workFilter, setWorkFilter] = useState<'All' | WorkCategory>('All');
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
   const [crmFilter, setCrmFilter] = useState<PipelineFilter>('All');
@@ -486,6 +494,112 @@ export default function HomePage() {
         });
       }
     }, container);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
+  // Section 03 — Open each service pointer progressively as user scrolls through Services (Desktop + Mobile)
+  useEffect(() => {
+    const sectionEl = servicesSectionRef.current;
+    if (!sectionEl) return;
+
+    if (prefersReducedMotion) {
+      setOpenedServices(new Set(EDITORIAL_SERVICES.map((_, i) => i)));
+      return;
+    }
+
+    let refreshTimer: number | undefined;
+    const ctx = gsap.context(() => {
+      const rows = gsap.utils.toArray<HTMLElement>('[data-service-row]');
+      rows.forEach((row, idx) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: 'top 80%',
+          end: 'bottom 35%',
+          onEnter: () => {
+            setActiveServiceIndex(idx);
+            if (!manuallyClosedServicesRef.current.has(idx)) {
+              setOpenedServices((prev) => {
+                if (prev.has(idx)) return prev;
+                const next = new Set(prev);
+                next.add(idx);
+                return next;
+              });
+              window.clearTimeout(refreshTimer);
+              refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 260);
+            }
+          },
+          onEnterBack: () => {
+            setActiveServiceIndex(idx);
+          },
+        });
+      });
+    }, sectionEl);
+
+    return () => {
+      window.clearTimeout(refreshTimer);
+      ctx.revert();
+    };
+  }, [prefersReducedMotion]);
+
+  // Section 07 — Open all 6 Growth System steps sequentially one by one on scroll
+  useEffect(() => {
+    const sectionEl = growthSectionRef.current;
+    if (!sectionEl || prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      const steps = gsap.utils.toArray<HTMLElement>('.growth-step-item');
+      const badges = gsap.utils.toArray<HTMLElement>('.growth-step-badge');
+      const lineDesktop = sectionEl.querySelector<HTMLElement>('.growth-line-desktop');
+      const lineMobile = sectionEl.querySelector<HTMLElement>('.growth-line-mobile');
+
+      gsap.set(steps, { opacity: 0, y: 22 });
+      gsap.set(badges, { scale: 0.72 });
+      if (lineDesktop) gsap.set(lineDesktop, { scaleX: 0, transformOrigin: 'left center' });
+      if (lineMobile) gsap.set(lineMobile, { scaleY: 0, transformOrigin: 'top center' });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: 'top 76%',
+          once: true,
+        },
+      });
+
+      if (lineDesktop) {
+        tl.to(lineDesktop, { scaleX: 1, duration: 1.9, ease: 'power2.inOut' }, 0);
+      }
+      if (lineMobile) {
+        tl.to(lineMobile, { scaleY: 1, duration: 1.9, ease: 'power2.inOut' }, 0);
+      }
+
+      steps.forEach((step, idx) => {
+        const at = idx * 0.32;
+        tl.to(
+          step,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          },
+          at
+        );
+        if (badges[idx]) {
+          tl.to(
+            badges[idx],
+            {
+              scale: 1,
+              duration: 0.42,
+              ease: 'back.out(1.7)',
+              clearProps: 'transform',
+            },
+            at
+          );
+        }
+      });
+    }, sectionEl);
 
     return () => ctx.revert();
   }, [prefersReducedMotion]);
@@ -746,12 +860,12 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
-      {/* SECTION 03 — SERVICES (Editorial Interactive Index — Desktop Hover Reveal + Mobile Accordion) */}
+      {/* SECTION 03 — SERVICES (Editorial Interactive Index — Scroll-Triggered Pointer Reveal Desktop & Mobile) */}
       <RevealSection
         id="services"
         className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-24"
       >
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <div ref={servicesSectionRef} className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1838E8] sm:text-sm">
@@ -772,35 +886,53 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 lg:grid-cols-12 lg:items-start" data-reveal>
-            {/* Left Interactive Numbered Editorial List */}
+          <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 lg:grid-cols-12 lg:items-start">
+            {/* Left Interactive Numbered Editorial List (All Pointers Open Progressively on Scroll) */}
             <div className="divide-y divide-[#E5EAF2] border-y border-[#E5EAF2] lg:col-span-7">
               {EDITORIAL_SERVICES.map((service, idx) => {
                 const isActive = activeServiceIndex === idx;
-                const isMobileOpen = mobileExpandedService === idx;
+                const isOpen = openedServices.has(idx);
                 return (
-                  <div key={service.num} className="group">
+                  <div key={service.num} data-service-row className="group">
                     <button
                       type="button"
-                      aria-expanded={isMobileOpen}
-                      onMouseEnter={() => setActiveServiceIndex(idx)}
+                      aria-expanded={isOpen}
+                      onMouseEnter={() => {
+                        setActiveServiceIndex(idx);
+                        setOpenedServices((prev) => {
+                          if (prev.has(idx)) return prev;
+                          const next = new Set(prev);
+                          next.add(idx);
+                          return next;
+                        });
+                      }}
                       onFocus={() => setActiveServiceIndex(idx)}
                       onClick={() => {
                         setActiveServiceIndex(idx);
-                        setMobileExpandedService(isMobileOpen ? null : idx);
+                        setOpenedServices((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(idx)) {
+                            next.delete(idx);
+                            manuallyClosedServicesRef.current.add(idx);
+                          } else {
+                            next.add(idx);
+                            manuallyClosedServicesRef.current.delete(idx);
+                          }
+                          return next;
+                        });
                       }}
                       className="flex min-h-[64px] w-full items-center justify-between gap-3 py-4 text-left transition-colors sm:min-h-[68px] sm:gap-4 sm:py-5"
                     >
                       <div className="flex min-w-0 items-baseline gap-3 sm:gap-6">
                         <span
                           className="shrink-0 font-heading text-xs font-extrabold tabular-nums transition-colors sm:text-sm"
-                          style={{ color: isActive ? service.accent : '#596579' }}
+                          style={{ color: isActive || isOpen ? service.accent : '#596579' }}
                         >
                           {service.num}.
                         </span>
                         <span
                           className={`font-heading text-base font-extrabold tracking-tight transition-colors sm:text-xl lg:text-2xl ${
-                            isActive
+                            isActive || isOpen
                               ? 'text-[#202431]'
                               : 'text-[#202431]/75 group-hover:text-[#202431]'
                           }`}
@@ -813,47 +945,87 @@ export default function HomePage() {
                         <span
                           className="hidden h-2.5 w-8 rounded-full transition-all duration-200 lg:inline-block"
                           style={{
-                            backgroundColor: isActive ? service.accent : '#E5EAF2',
+                            backgroundColor: isActive ? service.accent : isOpen ? `${service.accent}66` : '#E5EAF2',
                           }}
                         />
                         <ChevronDown
-                          className={`h-5 w-5 text-[#596579] transition-transform lg:hidden ${
-                            isMobileOpen ? 'rotate-180' : ''
+                          className={`h-5 w-5 text-[#596579] transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[#1838E8]' : ''
                           }`}
                           aria-hidden="true"
                         />
                       </div>
                     </button>
 
-                    {/* Mobile & Tablet Expandable Accordion Details */}
-                    {isMobileOpen && (
-                      <div className="pb-5 lg:hidden">
-                        <div
-                          className="overflow-hidden rounded-2xl p-4 sm:p-6"
-                          style={{ backgroundColor: service.accent, color: service.textOnAccent }}
+                    {/* Desktop Pointer Details (Opens Progressively as Scrolled Into View) */}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: 'easeOut' }}
+                          className="hidden overflow-hidden lg:block"
                         >
-                          <MediaFrame
-                            src={service.image}
-                            alt={service.imageAlt}
-                            aspectClass="aspect-[16/10]"
-                            className="rounded-xl border-0"
-                          />
-                          <p className="mt-4 text-sm leading-relaxed opacity-95">
-                            {service.summary}
-                          </p>
-                          <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide opacity-85">
-                            {service.deliverables.join(' · ')}
-                          </p>
-                          <Link
-                            to={service.path}
-                            className="mt-4 inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#101D35]"
+                          <div className="pb-5 pl-10 pr-4">
+                            <p className="text-sm leading-relaxed text-[#596579]">{service.summary}</p>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                              <span
+                                className="text-xs font-semibold uppercase tracking-wide"
+                                style={{ color: service.accent === '#A5E65A' ? '#101D35' : service.accent }}
+                              >
+                                {service.deliverables.join(' · ')}
+                              </span>
+                              <Link
+                                to={service.path}
+                                className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-[#1838E8] hover:underline"
+                              >
+                                <span>Explore</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Link>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Mobile & Tablet Expandable Accordion Details (Opens Progressively on Scroll) */}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: 'easeOut' }}
+                          className="overflow-hidden pb-5 lg:hidden"
+                        >
+                          <div
+                            className="overflow-hidden rounded-2xl p-4 sm:p-6"
+                            style={{ backgroundColor: service.accent, color: service.textOnAccent }}
                           >
-                            <span>Explore Service</span>
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Link>
-                        </div>
-                      </div>
-                    )}
+                            <MediaFrame
+                              src={service.image}
+                              alt={service.imageAlt}
+                              aspectClass="aspect-[16/10]"
+                              className="rounded-xl border-0"
+                            />
+                            <p className="mt-4 text-sm leading-relaxed opacity-95">
+                              {service.summary}
+                            </p>
+                            <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide opacity-85">
+                              {service.deliverables.join(' · ')}
+                            </p>
+                            <Link
+                              to={service.path}
+                              className="mt-4 inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#101D35]"
+                            >
+                              <span>Explore Service</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -1283,13 +1455,14 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
-      {/* SECTION 07 — THE GROWTH SYSTEM (Responsive Timeline: Vertical Mobile / Horizontal Desktop) */}
-      <RevealSection
+      {/* SECTION 07 — THE GROWTH SYSTEM (One-by-One Sequential Reveal Timeline) */}
+      <section
         id="growth-system"
+        ref={growthSectionRef}
         className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-24"
       >
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl" data-reveal>
+          <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8657E8] sm:text-sm">
               07 · The Growth System
             </p>
@@ -1303,27 +1476,27 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="relative mt-10 sm:mt-14" data-reveal>
+          <div className="relative mt-10 sm:mt-14">
             {/* Horizontal Connecting Line on Desktop */}
             <div
               aria-hidden="true"
-              className="absolute top-6 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] lg:block"
+              className="growth-line-desktop absolute top-6 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] lg:block"
             />
 
             {/* Vertical Connecting Line on Mobile (Single Column) */}
             <div
               aria-hidden="true"
-              className="absolute top-6 bottom-6 left-5 w-[2px] bg-gradient-to-b from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] sm:hidden"
+              className="growth-line-mobile absolute top-6 bottom-6 left-5 w-[2px] bg-gradient-to-b from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] sm:hidden"
             />
 
             <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 sm:gap-8 lg:grid-cols-6 lg:gap-6">
               {GROWTH_JOURNEY.map((step) => (
                 <div
                   key={step.num}
-                  className="relative flex items-start gap-4 sm:flex-col sm:items-stretch sm:gap-0"
+                  className="growth-step-item relative flex items-start gap-4 sm:flex-col sm:items-stretch sm:gap-0"
                 >
                   <div
-                    className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-heading text-xs font-extrabold text-white tabular-nums shadow-sm sm:h-12 sm:w-12 sm:text-sm"
+                    className="growth-step-badge relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-heading text-xs font-extrabold text-white tabular-nums shadow-sm sm:h-12 sm:w-12 sm:text-sm"
                     style={{
                       backgroundColor: step.color,
                       color: step.color === '#A5E65A' ? '#101D35' : '#FFFFFF',
@@ -1344,7 +1517,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </RevealSection>
+      </section>
 
       {/* SECTION 08 — CRM & SALES MANAGEMENT (Realistic Conceptual Pipeline Visual) */}
       <RevealSection
