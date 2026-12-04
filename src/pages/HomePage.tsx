@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -389,23 +389,18 @@ const WHY_STATEMENTS = [
 ];
 
 export default function HomePage() {
-  const prefersReducedMotion = useReducedMotion();
   const heroArtRef = useRef<HTMLDivElement>(null);
   const heroParallaxRef = useRef<HTMLDivElement>(null);
   const servicesSectionRef = useRef<HTMLDivElement>(null);
   const growthSectionRef = useRef<HTMLDivElement>(null);
+  const growthStepsRef = useRef<HTMLDivElement>(null);
   const manuallyClosedServicesRef = useRef<Set<number>>(new Set());
 
   const [heroLineOneDone, setHeroLineOneDone] = useState(false);
   const [heroLineTwoDone, setHeroLineTwoDone] = useState(false);
 
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
-  const [openedServices, setOpenedServices] = useState<Set<number>>(() =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? new Set(EDITORIAL_SERVICES.map((_, i) => i))
-      : new Set([0])
-  );
+  const [openedServices, setOpenedServices] = useState<Set<number>>(() => new Set([0]));
   const [workFilter, setWorkFilter] = useState<'All' | WorkCategory>('All');
   const [activeAudienceIndex, setActiveAudienceIndex] = useState(0);
   const [crmFilter, setCrmFilter] = useState<PipelineFilter>('All');
@@ -423,10 +418,23 @@ export default function HomePage() {
       ? CONCEPTUAL_CRM_RECORDS
       : CONCEPTUAL_CRM_RECORDS.filter((r) => r.status === crmFilter);
 
+  // Refresh ScrollTrigger measurements once web fonts and images finish settling
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready?.then(refresh).catch(() => {});
+    const settleTimer = window.setTimeout(refresh, 450);
+
+    return () => {
+      window.removeEventListener('load', refresh);
+      window.clearTimeout(settleTimer);
+    };
+  }, []);
+
   useEffect(() => {
     const container = heroArtRef.current;
     const parallaxNode = heroParallaxRef.current;
-    if (!container || prefersReducedMotion) return;
+    if (!container) return;
 
     const ctx = gsap.context(() => {
       // 1. Subtle desktop/viewport scroll parallax on collage wrapper
@@ -439,6 +447,7 @@ export default function HomePage() {
             start: 'top bottom',
             end: 'bottom top',
             scrub: true,
+            invalidateOnRefresh: true,
           },
         });
       }
@@ -496,17 +505,12 @@ export default function HomePage() {
     }, container);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, []);
 
   // Section 03 — Open each service pointer progressively as user scrolls through Services (Desktop + Mobile)
   useEffect(() => {
     const sectionEl = servicesSectionRef.current;
     if (!sectionEl) return;
-
-    if (prefersReducedMotion) {
-      setOpenedServices(new Set(EDITORIAL_SERVICES.map((_, i) => i)));
-      return;
-    }
 
     let refreshTimer: number | undefined;
     const ctx = gsap.context(() => {
@@ -516,18 +520,22 @@ export default function HomePage() {
           trigger: row,
           start: 'top 80%',
           end: 'bottom 35%',
+          invalidateOnRefresh: true,
           onEnter: () => {
             setActiveServiceIndex(idx);
-            if (!manuallyClosedServicesRef.current.has(idx)) {
-              setOpenedServices((prev) => {
-                if (prev.has(idx)) return prev;
-                const next = new Set(prev);
-                next.add(idx);
-                return next;
-              });
-              window.clearTimeout(refreshTimer);
-              refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 260);
-            }
+            let added = false;
+            setOpenedServices((prev) => {
+              const next = new Set(prev);
+              for (let i = 0; i <= idx; i += 1) {
+                if (!manuallyClosedServicesRef.current.has(i) && !next.has(i)) {
+                  next.add(i);
+                  added = true;
+                }
+              }
+              return added ? next : prev;
+            });
+            window.clearTimeout(refreshTimer);
+            refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 320);
           },
           onEnterBack: () => {
             setActiveServiceIndex(idx);
@@ -540,12 +548,13 @@ export default function HomePage() {
       window.clearTimeout(refreshTimer);
       ctx.revert();
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
   // Section 07 — Open all 6 Growth System steps sequentially one by one on scroll
   useEffect(() => {
     const sectionEl = growthSectionRef.current;
-    if (!sectionEl || prefersReducedMotion) return;
+    const triggerEl = growthStepsRef.current || sectionEl;
+    if (!sectionEl || !triggerEl) return;
 
     const ctx = gsap.context(() => {
       const steps = gsap.utils.toArray<HTMLElement>('.growth-step-item');
@@ -560,9 +569,10 @@ export default function HomePage() {
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: sectionEl,
-          start: 'top 76%',
+          trigger: triggerEl,
+          start: 'top 84%',
           once: true,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -602,7 +612,7 @@ export default function HomePage() {
     }, sectionEl);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, []);
 
   return (
     <>
@@ -961,9 +971,9 @@ export default function HomePage() {
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
-                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
-                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.28, ease: 'easeOut' }}
                           className="hidden overflow-hidden lg:block"
                         >
@@ -993,9 +1003,9 @@ export default function HomePage() {
                     <AnimatePresence initial={false}>
                       {isOpen && (
                         <motion.div
-                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
-                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.28, ease: 'easeOut' }}
                           className="overflow-hidden pb-5 lg:hidden"
                         >
@@ -1036,9 +1046,9 @@ export default function HomePage() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeService.num}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+                  exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.22 }}
                   className="overflow-hidden rounded-2xl p-7 transition-colors"
                   style={{
@@ -1417,9 +1427,9 @@ export default function HomePage() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeAudience.key}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                    exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
                   >
                     <span className="font-heading text-xs font-bold uppercase tracking-wider text-[#1838E8]">
@@ -1476,7 +1486,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="relative mt-10 sm:mt-14">
+          <div ref={growthStepsRef} className="relative mt-10 sm:mt-14">
             {/* Horizontal Connecting Line on Desktop */}
             <div
               aria-hidden="true"

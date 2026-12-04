@@ -119,6 +119,14 @@ async function startServer() {
     await build({ root: __dirname });
   }
 
+  app.use(
+    '/assets',
+    express.static(path.join(distPath, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    })
+  );
+
   app.use(express.static(distPath, { index: false }));
 
   app.get('*', (req, res) => {
@@ -127,6 +135,7 @@ async function startServer() {
       return;
     }
     if (fs.existsSync(indexFile)) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(indexFile);
     } else {
       res.status(500).send('Application build not found.');

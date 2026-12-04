@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, useScroll, useSpring, useReducedMotion } from 'motion/react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { Menu, X, ChevronDown, ArrowRight, MessageCircle, Zap } from 'lucide-react';
 import { HEADER_NAV_LINKS, buildWhatsAppUrl, WHATSAPP_NUMBER_DISPLAY } from '../data/siteData';
 import { SERVICE_LIST } from '../data/servicePages';
@@ -20,7 +20,6 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 220,
@@ -234,13 +233,11 @@ export default function Navbar() {
         </div>
 
         {/* Multi-colour Editorial Scroll Progress Hairline */}
-        {!prefersReducedMotion && (
-          <motion.div
-            aria-hidden="true"
-            style={{ scaleX }}
-            className="pointer-events-none h-[2.5px] w-full origin-left bg-gradient-to-r from-[#1838E8] via-[#8657E8] via-[#FF6548] to-[#A5E65A]"
-          />
-        )}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX }}
+          className="pointer-events-none h-[2.5px] w-full origin-left bg-gradient-to-r from-[#1838E8] via-[#8657E8] via-[#FF6548] to-[#A5E65A]"
+        />
       </header>
 
       {/* Mobile Drawer rendered OUTSIDE <header> so backdrop-blur never traps fixed positioning */}

@@ -23,9 +23,6 @@ export default function RevealSection({
     const el = sectionRef.current;
     if (!el) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
     const ctx = gsap.context(() => {
       const targets = el.querySelectorAll('[data-reveal]');
       if (targets.length === 0) {
@@ -43,6 +40,7 @@ export default function RevealSection({
               trigger: el,
               start: 'top 86%',
               once: true,
+              invalidateOnRefresh: true,
             },
           }
         );
@@ -62,6 +60,7 @@ export default function RevealSection({
               trigger: el,
               start: 'top 84%',
               once: true,
+              invalidateOnRefresh: true,
             },
           }
         );

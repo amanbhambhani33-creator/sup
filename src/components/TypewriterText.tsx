@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { useReducedMotion } from 'motion/react';
 
 interface TypewriterTextProps {
   text: string;
@@ -26,11 +25,10 @@ export default function TypewriterText({
   cursorColorClass = 'bg-[#168DDA]',
   onComplete,
 }: TypewriterTextProps) {
-  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLSpanElement>(null);
   const [inView, setInView] = useState(!triggerOnView);
-  const [count, setCount] = useState(() => (prefersReducedMotion ? text.length : 0));
-  const [done, setDone] = useState(() => Boolean(prefersReducedMotion));
+  const [count, setCount] = useState(0);
+  const [done, setDone] = useState(false);
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
 
@@ -39,16 +37,14 @@ export default function TypewriterText({
   }, [onComplete]);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setCount(text.length);
-      setDone(true);
-    }
-  }, [prefersReducedMotion, text.length]);
-
-  useEffect(() => {
-    if (!triggerOnView || inView || prefersReducedMotion) return;
+    if (!triggerOnView || inView) return;
     const node = containerRef.current;
     if (!node) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -57,15 +53,15 @@ export default function TypewriterText({
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.15 }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [triggerOnView, inView, prefersReducedMotion]);
+  }, [triggerOnView, inView]);
 
   useEffect(() => {
-    if (prefersReducedMotion || !active || !inView || done) return;
+    if (!active || !inView || done) return;
 
     let intervalId: number | undefined;
     const delayTimer = window.setTimeout(() => {
@@ -78,7 +74,7 @@ export default function TypewriterText({
       window.clearTimeout(delayTimer);
       if (intervalId !== undefined) window.clearInterval(intervalId);
     };
-  }, [active, inView, done, prefersReducedMotion, speedMs, startDelayMs, text.length]);
+  }, [active, inView, done, speedMs, startDelayMs, text.length]);
 
   useEffect(() => {
     if (count >= text.length && !done) {
