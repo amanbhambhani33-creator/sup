@@ -12,7 +12,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#202431] text-white">
-      <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-[1320px] px-4 pt-14 pb-[max(3.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         {/* Top brand + direct WhatsApp strip */}
         <div className="flex flex-col justify-between gap-8 border-b border-white/12 pb-12 lg:flex-row lg:items-end">
           <div className="max-w-xl">
@@ -31,19 +31,19 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href={buildWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#A5E65A] px-6 py-3 text-sm font-bold text-[#101D35] transition-colors hover:bg-[#95d64a] whitespace-nowrap"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-[#A5E65A] px-6 py-3 text-sm font-bold text-[#101D35] transition-colors hover:bg-[#95d64a] whitespace-nowrap"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>WhatsApp {WHATSAPP_NUMBER_DISPLAY}</span>
             </a>
             <Link
               to="/contact"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#FF6548] hover:bg-[#FF6548] whitespace-nowrap"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#FF6548] hover:bg-[#FF6548] whitespace-nowrap"
             >
               <span>Let&apos;s Talk Growth</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

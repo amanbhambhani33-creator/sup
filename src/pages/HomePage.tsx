@@ -29,6 +29,49 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HERO_COLLAGE_CARDS = [
+  {
+    id: 'property-enquiry',
+    image: IMAGES.realEstate,
+    imageAlt: 'Modern Indian residential property showcase for real estate lead generation',
+    notificationTitle: 'New Property Enquiry',
+    notificationDetail: 'Site visit request · Illustrative alert',
+    accent: '#1838E8',
+    aspectClass: 'aspect-[4/3]',
+    colClass: 'col-span-12 sm:col-span-7',
+  },
+  {
+    id: 'wedding-enquiry',
+    image: IMAGES.weddingVenue,
+    imageAlt: 'Upscale Indian wedding courtyard venue decorated for celebrations',
+    notificationTitle: 'New Wedding Booking Enquiry',
+    notificationDetail: 'Venue date check · Illustrative alert',
+    accent: '#FF6548',
+    aspectClass: 'aspect-[4/3] sm:aspect-[10/9]',
+    colClass: 'col-span-6 sm:col-span-5',
+  },
+  {
+    id: 'product-enquiry',
+    image: IMAGES.d2cProduct,
+    imageAlt: 'Studio product photography for Indian D2C and e-commerce brands',
+    notificationTitle: 'New Product Enquiry',
+    notificationDetail: 'Storefront order · Illustrative alert',
+    accent: '#A5E65A',
+    aspectClass: 'aspect-[4/3] sm:aspect-square',
+    colClass: 'col-span-6 sm:col-span-5',
+  },
+  {
+    id: 'customer-enquiry',
+    image: IMAGES.heroStudio,
+    imageAlt: 'Creative performance marketing studio team planning customer campaigns',
+    notificationTitle: 'New Customer Enquiry',
+    notificationDetail: 'WhatsApp funnel · Illustrative alert',
+    accent: '#8657E8',
+    aspectClass: 'aspect-[16/10] sm:aspect-[4/3]',
+    colClass: 'col-span-12 sm:col-span-7',
+  },
+] as const;
+
 const EDITORIAL_SERVICES = [
   {
     num: '01',
@@ -135,7 +178,7 @@ const INDUSTRY_MOSAIC = [
     image: IMAGES.realEstate,
     imageAlt: 'Luxury residential apartment towers in India',
     accent: '#1838E8',
-    span: 'lg:col-span-6 lg:row-span-2',
+    span: 'sm:col-span-2 lg:col-span-6 lg:row-span-2',
     path: '/services/real-estate-marketing',
   },
   {
@@ -198,7 +241,7 @@ const INDUSTRY_MOSAIC = [
     image: IMAGES.d2cProduct,
     imageAlt: 'Retail product presentation on travertine pedestal',
     accent: '#A5E65A',
-    span: 'lg:col-span-4',
+    span: 'sm:col-span-2 lg:col-span-4',
     path: '/services/product-launch',
   },
 ];
@@ -348,6 +391,7 @@ const WHY_STATEMENTS = [
 export default function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const heroArtRef = useRef<HTMLDivElement>(null);
+  const heroParallaxRef = useRef<HTMLDivElement>(null);
 
   const [heroLineOneDone, setHeroLineOneDone] = useState(false);
   const [heroLineTwoDone, setHeroLineTwoDone] = useState(false);
@@ -372,21 +416,76 @@ export default function HomePage() {
       : CONCEPTUAL_CRM_RECORDS.filter((r) => r.status === crmFilter);
 
   useEffect(() => {
-    const el = heroArtRef.current;
-    if (!el || prefersReducedMotion) return;
+    const container = heroArtRef.current;
+    const parallaxNode = heroParallaxRef.current;
+    if (!container || prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      gsap.to(el, {
-        yPercent: -6,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    }, el);
+      // 1. Subtle desktop/viewport scroll parallax on collage wrapper
+      if (parallaxNode) {
+        gsap.to(parallaxNode, {
+          yPercent: -5,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      // 2. Smooth staggered card entrance
+      gsap.fromTo(
+        '.hero-photo-card',
+        { opacity: 0, y: 18 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
+      );
+
+      // 3. Staggered continuous natural loop of lead notification pop-ups
+      const notifs = gsap.utils.toArray<HTMLElement>('.hero-notif-popup');
+      if (notifs.length > 0) {
+        gsap.set(notifs, { opacity: 0, y: 12, scale: 0.94 });
+
+        const loopTl = gsap.timeline({
+          repeat: -1,
+          repeatDelay: 1.6,
+          delay: 0.35,
+        });
+
+        notifs.forEach((badge, idx) => {
+          loopTl.to(
+            badge,
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.45,
+              ease: 'back.out(1.4)',
+            },
+            idx * 0.85
+          );
+        });
+
+        // Hold all four visible briefly, then fade out gently before restarting loop
+        loopTl.to(notifs, {
+          opacity: 0,
+          y: 8,
+          scale: 0.96,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: 'power2.in',
+          delay: 2.6,
+        });
+      }
+    }, container);
 
     return () => ctx.revert();
   }, [prefersReducedMotion]);
@@ -408,11 +507,11 @@ export default function HomePage() {
       />
 
       {/* SECTION 01 — HERO EXPERIENCE */}
-      <section className="relative overflow-hidden bg-white pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-white pt-8 pb-12 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
-            {/* Left Bold Typographic Stack */}
-            <div className="relative z-10 lg:col-span-7">
+            {/* Left Bold Typographic Stack (Unchanged Copy & Visual Direction) */}
+            <div className="relative z-10 lg:col-span-6">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1838E8] sm:text-sm">
                 Supreme Ads · Creative Performance Studio
               </p>
@@ -450,7 +549,7 @@ export default function HomePage() {
                 </span>
               </h1>
 
-              <p className="mt-5 font-heading text-[clamp(1.25rem,1.2vw+0.9rem,1.875rem)] font-extrabold tracking-tight text-[#1838E8]">
+              <p className="mt-5 font-heading text-[clamp(1.2rem,1.2vw+0.88rem,1.875rem)] font-extrabold tracking-tight text-[#1838E8]">
                 WE KNOW YOUR CUSTOMER.
               </p>
 
@@ -459,10 +558,10 @@ export default function HomePage() {
                 together to help businesses attract the right customers.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#1838E8] px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors duration-150 hover:bg-[#101D35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1838E8]"
+                  className="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-[#1838E8] px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-white transition-colors duration-150 hover:bg-[#101D35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1838E8]"
                 >
                   <span>LET&apos;S TALK GROWTH</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -470,7 +569,7 @@ export default function HomePage() {
 
                 <Link
                   to="/work"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[#202431] bg-white px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-[#202431] transition-colors duration-150 hover:border-[#FF6548] hover:bg-[#FF6548] hover:text-white"
+                  className="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#202431] bg-white px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-[#202431] transition-colors duration-150 hover:border-[#FF6548] hover:bg-[#FF6548] hover:text-white"
                 >
                   <span>EXPLORE OUR WORK</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -478,76 +577,94 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Colourful Editorial Visual Collage */}
-            <div className="relative lg:col-span-5">
-              <div ref={heroArtRef} className="relative mx-auto max-w-[540px] py-4 sm:py-6">
-                {/* Luminous Multi-Colour Aura Sphere inspired by visual references */}
+            {/* Right Colourful Editorial Visual Collage + Staggered Lead Notifications */}
+            <div className="relative lg:col-span-6">
+              <div ref={heroArtRef} className="relative mx-auto max-w-[580px] py-2 sm:py-4">
+                {/* Luminous Multi-Colour Aura Sphere */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-6 right-0 h-[340px] w-[340px] rounded-full opacity-90 blur-2xl sm:h-[420px] sm:w-[420px]"
+                  className="pointer-events-none absolute -top-4 right-0 h-[240px] w-[240px] rounded-full opacity-85 blur-2xl sm:-top-6 sm:h-[380px] sm:w-[380px]"
                   style={{
                     background:
                       'radial-gradient(circle at 30% 35%, #A5E65A 0%, #1838E8 34%, #8657E8 64%, #FF6548 92%)',
                   }}
                 />
 
-                {/* Layered Photographic Composition */}
-                <div className="relative z-10 grid grid-cols-12 gap-3 sm:gap-4">
-                  <div className="col-span-8">
-                    <MediaFrame
-                      src={IMAGES.realEstate}
-                      alt="Modern Indian architectural campaign photography"
-                      aspectClass="aspect-[4/3]"
-                      className="rounded-2xl border-2 border-white shadow-2xl shadow-[#101D35]/15"
-                      priority
-                    />
-                  </div>
-                  <div className="col-span-4 flex flex-col justify-end">
-                    <div className="rounded-2xl bg-[#101D35] p-4 text-white shadow-xl">
-                      <p className="font-heading text-xs font-bold uppercase tracking-wider text-[#A5E65A]">
-                        Turn Clicks Into Customers
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-white/80">
-                        Creative + Audience + Performance + Sales Systems.
-                      </p>
-                    </div>
+                {/* Layered Photographic Composition with Lead Notification Pop-ups */}
+                <div ref={heroParallaxRef} className="relative z-10">
+                  <div className="grid grid-cols-12 gap-2.5 sm:gap-3.5">
+                    {HERO_COLLAGE_CARDS.map((card) => (
+                      <div
+                        key={card.id}
+                        className={`hero-photo-card relative overflow-hidden rounded-2xl border-2 border-white bg-white shadow-xl shadow-[#101D35]/12 ${card.colClass}`}
+                      >
+                        <MediaFrame
+                          src={card.image}
+                          alt={card.imageAlt}
+                          aspectClass={card.aspectClass}
+                          className="rounded-none border-0"
+                          priority
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#101D35]/65 via-[#101D35]/20 to-transparent"
+                        />
+
+                        {/* Conceptual Lead Notification Pop-Up */}
+                        <div
+                          className="hero-notif-popup pointer-events-none absolute inset-x-2 bottom-2 z-10 flex items-center gap-2 rounded-xl border border-white/80 bg-white/95 px-2.5 py-2 shadow-lg shadow-[#101D35]/20 backdrop-blur-sm sm:inset-x-3 sm:bottom-3 sm:gap-2.5 sm:px-3"
+                        >
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg sm:h-7 sm:w-7"
+                            style={{
+                              backgroundColor: card.accent,
+                              color: card.accent === '#A5E65A' ? '#101D35' : '#FFFFFF',
+                            }}
+                          >
+                            <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-heading text-[11px] font-extrabold leading-tight text-[#101D35] sm:text-xs">
+                              {card.notificationTitle}
+                            </p>
+                            <p className="truncate text-[10px] leading-tight text-[#596579]">
+                              {card.notificationDetail}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
 
-                  <div className="col-span-5 -mt-4 sm:-mt-6">
-                    <MediaFrame
-                      src={IMAGES.d2cProduct}
-                      alt="Indian D2C studio commercial product photography"
-                      aspectClass="aspect-square"
-                      className="rounded-2xl border-2 border-white shadow-xl shadow-[#101D35]/15"
-                      priority
-                    />
+                  {/* Compact Tagline Footer Bar + Conceptual Disclaimer */}
+                  <div className="hero-photo-card mt-3 flex flex-col gap-2 rounded-2xl bg-[#101D35] px-4 py-3 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <p className="font-heading text-xs font-bold uppercase tracking-wider text-[#A5E65A]">
+                      Turn Clicks Into Customers
+                    </p>
+                    <p className="text-xs text-white/80">
+                      Creative + Audience + Performance + Sales Systems
+                    </p>
                   </div>
-                  <div className="col-span-7">
-                    <MediaFrame
-                      src={IMAGES.weddingVenue}
-                      alt="Indian wedding and event hospitality showcase"
-                      aspectClass="aspect-[16/10]"
-                      className="rounded-2xl border-2 border-white shadow-xl shadow-[#101D35]/15"
-                      priority
-                    />
-                  </div>
+                  <p className="mt-2 text-right text-[11px] text-[#596579]">
+                    Conceptual illustrations showing lead flow across industries
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Editorial Chapter Index Bar (Inspired by Reference 2) */}
-          <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[#E5EAF2] pt-6 sm:grid-cols-4">
+          {/* Editorial Chapter Index Bar (Synced to New Section Order) */}
+          <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#E5EAF2] pt-6 sm:mt-12 sm:grid-cols-4 sm:gap-4">
             {[
-              { num: '01', label: 'Audience Understanding', href: '#we-know-your-customer' },
-              { num: '02', label: 'Creative Campaigns', href: '#services' },
-              { num: '03', label: 'Selected Work', href: '#selected-work' },
-              { num: '04', label: 'Growth & CRM Systems', href: '#crm-sales' },
+              { num: '02', label: 'Industries', href: '#industries' },
+              { num: '03', label: 'Creative Campaigns', href: '#services' },
+              { num: '04', label: 'Selected Work', href: '#selected-work' },
+              { num: '08', label: 'Growth & CRM Systems', href: '#crm-sales' },
             ].map((item) => (
               <a
                 key={item.num}
                 href={item.href}
-                className="group flex items-baseline gap-2.5 text-sm font-semibold text-[#202431] transition-colors hover:text-[#1838E8]"
+                className="group flex min-h-[40px] items-baseline gap-2 text-xs font-semibold text-[#202431] transition-colors hover:text-[#1838E8] sm:gap-2.5 sm:text-sm"
               >
                 <span className="font-heading text-xs font-extrabold text-[#1838E8] tabular-nums">
                   {item.num}
@@ -559,89 +676,82 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 02 — BRAND MANIFESTO */}
-      <RevealSection className="bg-[#F5F8FC] py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
-          <div className="max-w-5xl" data-reveal>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF6548] sm:text-sm">
-              02 · Brand Manifesto
-            </p>
-            <h2 className="type-h2 mt-3 text-[#202431]">
-              <span className="block">WE DON&apos;T JUST RUN ADS.</span>
-              <span className="mt-1 block">
-                WE UNDERSTAND{' '}
-                <span className="highlight-lime inline-block text-[#101D35]">
-                  <TypewriterText
-                    text="WHO THEY ARE FOR."
-                    triggerOnView
-                    speedMs={26}
-                    cursorColorClass="bg-[#1838E8]"
-                  />
-                </span>
-              </span>
-            </h2>
+      {/* SECTION 02 — INDUSTRIES (Full-Bleed Charcoal Editorial Photo Mosaic) */}
+      <RevealSection
+        id="industries"
+        className="scroll-mt-20 bg-[#202431] py-14 text-white sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#A5E65A] sm:text-sm">
+                02 · Industries
+              </p>
+              <h2 className="type-h2 mt-3 text-white">
+                EVERY BUSINESS HAS A DIFFERENT CUSTOMER.
+              </h2>
+            </div>
+            <Link
+              to="/industries"
+              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#A5E65A] hover:underline whitespace-nowrap shrink-0"
+            >
+              <span>All Industry &amp; City Playbooks</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* Colour Blocks + Photographic Cutouts */}
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12" data-reveal>
-            <div className="flex flex-col justify-between rounded-2xl bg-[#1838E8] p-7 text-white sm:p-9 lg:col-span-4">
-              <div>
-                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#A5E65A]">
-                  01 · Customer Understanding
-                </span>
-                <h3 className="mt-4 font-heading text-2xl font-extrabold leading-snug text-white">
-                  We understand who you want to reach.
-                </h3>
-              </div>
-              <p className="mt-6 text-sm leading-relaxed text-white/85 sm:text-base">
-                Before writing a headline or choosing a placement, we study what makes your real
-                buyer stop, trust, and enquire.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-[#FF6548] text-white sm:grid-cols-2 lg:col-span-4">
-              <div className="flex flex-col justify-between p-7">
-                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#101D35]">
-                  02 · Creative Advertising
-                </span>
-                <h3 className="mt-4 font-heading text-2xl font-extrabold leading-snug text-white">
-                  Creative that gets attention.
-                </h3>
-                <p className="mt-4 text-sm leading-relaxed text-white/90">
-                  Visuals and hooks tailored for Indian feeds, built around clarity instead of noise.
-                </p>
-              </div>
-              <div className="h-56 sm:h-full">
-                <MediaFrame
-                  src={IMAGES.weddingVenue}
-                  alt="Creative hospitality campaign visual"
-                  aspectClass="h-full w-full"
-                  className="border-0 rounded-none"
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-12" data-reveal>
+            {INDUSTRY_MOSAIC.map((ind, idx) => (
+              <Link
+                key={ind.title}
+                to={ind.path}
+                className={`group relative overflow-hidden rounded-2xl bg-[#101D35] ${ind.span} ${
+                  idx === 0
+                    ? 'min-h-[240px] sm:min-h-[280px] lg:min-h-[360px]'
+                    : 'min-h-[200px] sm:min-h-[240px] lg:min-h-[260px]'
+                }`}
+              >
+                <img
+                  src={ind.image}
+                  alt={ind.imageAlt}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-              </div>
-            </div>
+                {/* Measured Scrim for WCAG AA Contrast */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101D35]/95 via-[#101D35]/45 to-transparent" />
 
-            <div className="flex flex-col justify-between rounded-2xl bg-[#8657E8] p-7 text-white sm:p-9 lg:col-span-4">
-              <div>
-                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#A5E65A]">
-                  03 · Business Growth
-                </span>
-                <h3 className="mt-4 font-heading text-2xl font-extrabold leading-snug text-white">
-                  Marketing that works harder.
-                </h3>
-              </div>
-              <p className="mt-6 text-sm leading-relaxed text-white/85 sm:text-base">
-                Every ad connects smoothly to conversion-ready pages and structured sales follow-ups
-                so enquiries become customers.
-              </p>
-            </div>
+                {/* Top Colour Strip */}
+                <div
+                  className="absolute inset-x-0 top-0 h-1.5"
+                  style={{ backgroundColor: ind.accent }}
+                />
+
+                <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-6">
+                  <h3 className="font-heading text-xl font-extrabold text-white sm:text-2xl">
+                    {ind.title}
+                  </h3>
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <p className="text-sm text-white/80">{ind.subtitle}</p>
+                    <ArrowUpRight
+                      className="h-5 w-5 shrink-0 text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </RevealSection>
 
       {/* SECTION 03 — SERVICES (Editorial Interactive Index — Desktop Hover Reveal + Mobile Accordion) */}
-      <RevealSection id="services" className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      <RevealSection
+        id="services"
+        className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1838E8] sm:text-sm">
@@ -662,7 +772,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start" data-reveal>
+          <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 lg:grid-cols-12 lg:items-start" data-reveal>
             {/* Left Interactive Numbered Editorial List */}
             <div className="divide-y divide-[#E5EAF2] border-y border-[#E5EAF2] lg:col-span-7">
               {EDITORIAL_SERVICES.map((service, idx) => {
@@ -672,24 +782,27 @@ export default function HomePage() {
                   <div key={service.num} className="group">
                     <button
                       type="button"
+                      aria-expanded={isMobileOpen}
                       onMouseEnter={() => setActiveServiceIndex(idx)}
                       onFocus={() => setActiveServiceIndex(idx)}
                       onClick={() => {
                         setActiveServiceIndex(idx);
                         setMobileExpandedService(isMobileOpen ? null : idx);
                       }}
-                      className="flex min-h-[68px] w-full items-center justify-between gap-4 py-5 text-left transition-colors"
+                      className="flex min-h-[64px] w-full items-center justify-between gap-3 py-4 text-left transition-colors sm:min-h-[68px] sm:gap-4 sm:py-5"
                     >
-                      <div className="flex items-baseline gap-4 sm:gap-6">
+                      <div className="flex min-w-0 items-baseline gap-3 sm:gap-6">
                         <span
-                          className="font-heading text-sm font-extrabold tabular-nums transition-colors"
+                          className="shrink-0 font-heading text-xs font-extrabold tabular-nums transition-colors sm:text-sm"
                           style={{ color: isActive ? service.accent : '#596579' }}
                         >
                           {service.num}.
                         </span>
                         <span
-                          className={`font-heading text-lg font-extrabold tracking-tight transition-colors sm:text-2xl ${
-                            isActive ? 'text-[#202431]' : 'text-[#202431]/75 group-hover:text-[#202431]'
+                          className={`font-heading text-base font-extrabold tracking-tight transition-colors sm:text-xl lg:text-2xl ${
+                            isActive
+                              ? 'text-[#202431]'
+                              : 'text-[#202431]/75 group-hover:text-[#202431]'
                           }`}
                         >
                           {service.title}
@@ -707,15 +820,16 @@ export default function HomePage() {
                           className={`h-5 w-5 text-[#596579] transition-transform lg:hidden ${
                             isMobileOpen ? 'rotate-180' : ''
                           }`}
+                          aria-hidden="true"
                         />
                       </div>
                     </button>
 
-                    {/* Mobile Expandable Details */}
+                    {/* Mobile & Tablet Expandable Accordion Details */}
                     {isMobileOpen && (
-                      <div className="pb-6 lg:hidden">
+                      <div className="pb-5 lg:hidden">
                         <div
-                          className="overflow-hidden rounded-2xl p-5"
+                          className="overflow-hidden rounded-2xl p-4 sm:p-6"
                           style={{ backgroundColor: service.accent, color: service.textOnAccent }}
                         >
                           <MediaFrame
@@ -727,11 +841,14 @@ export default function HomePage() {
                           <p className="mt-4 text-sm leading-relaxed opacity-95">
                             {service.summary}
                           </p>
+                          <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide opacity-85">
+                            {service.deliverables.join(' · ')}
+                          </p>
                           <Link
                             to={service.path}
-                            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold uppercase tracking-wide text-[#101D35]"
+                            className="mt-4 inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#101D35]"
                           >
-                            <span>Explore {service.title}</span>
+                            <span>Explore Service</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
                         </div>
@@ -800,76 +917,16 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
-      {/* SECTION 04 — INDUSTRIES (Full-Bleed Charcoal Editorial Photo Mosaic) */}
-      <RevealSection className="bg-[#202431] py-16 text-white sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
-            <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#A5E65A] sm:text-sm">
-                04 · Industries
-              </p>
-              <h2 className="type-h2 mt-3 text-white">
-                EVERY BUSINESS HAS A DIFFERENT CUSTOMER.
-              </h2>
-            </div>
-            <Link
-              to="/industries"
-              className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#A5E65A] hover:underline whitespace-nowrap shrink-0"
-            >
-              <span>All Industry &amp; City Playbooks</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12" data-reveal>
-            {INDUSTRY_MOSAIC.map((ind) => (
-              <Link
-                key={ind.title}
-                to={ind.path}
-                className={`group relative overflow-hidden rounded-2xl bg-[#101D35] ${ind.span} min-h-[240px] sm:min-h-[260px]`}
-              >
-                <img
-                  src={ind.image}
-                  alt={ind.imageAlt}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                {/* Measured Scrim for WCAG AA Contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101D35]/95 via-[#101D35]/45 to-transparent" />
-
-                {/* Top Colour Strip */}
-                <div
-                  className="absolute inset-x-0 top-0 h-1.5"
-                  style={{ backgroundColor: ind.accent }}
-                />
-
-                <div className="relative z-10 flex h-full flex-col justify-end p-6">
-                  <h3 className="font-heading text-xl font-extrabold text-white sm:text-2xl">
-                    {ind.title}
-                  </h3>
-                  <div className="mt-1.5 flex items-center justify-between gap-3">
-                    <p className="text-sm text-white/80">{ind.subtitle}</p>
-                    <ArrowUpRight
-                      className="h-5 w-5 shrink-0 text-white transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </RevealSection>
-
-      {/* SECTION 05 — SELECTED WORK / CASE STUDIES (Asymmetric Editorial Showcase) */}
-      <RevealSection id="selected-work" className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      {/* SECTION 04 — SELECTED WORK / CASE STUDIES (Asymmetric Editorial Showcase) */}
+      <RevealSection
+        id="selected-work"
+        className="scroll-mt-20 border-t border-[#E5EAF2] bg-white py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF6548] sm:text-sm">
-                05 · Selected Work
+                04 · Selected Work
               </p>
               <h2 className="type-h2 mt-3 text-[#202431]">
                 GOOD IDEAS.
@@ -883,7 +940,7 @@ export default function HomePage() {
             <div
               role="group"
               aria-label="Filter case studies"
-              className="flex flex-wrap items-center gap-1.5"
+              className="flex flex-wrap items-center gap-2"
             >
               {(
                 [
@@ -899,7 +956,7 @@ export default function HomePage() {
                   key={tab}
                   type="button"
                   onClick={() => setWorkFilter(tab)}
-                  className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[40px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:px-4 ${
                     workFilter === tab
                       ? 'border-[#1838E8] bg-[#1838E8] text-white'
                       : 'border-[#E5EAF2] bg-[#F5F8FC] text-[#202431] hover:border-[#202431]'
@@ -913,7 +970,7 @@ export default function HomePage() {
 
           {/* Lead Featured Project (Full-Width 12-Col Editorial Split) */}
           {filteredWork.length > 0 && (
-            <div className="mt-12 space-y-10" data-reveal>
+            <div className="mt-10 space-y-8 sm:mt-12 sm:space-y-10" data-reveal>
               <article className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-[#E5EAF2] bg-[#F5F8FC] lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <MediaFrame
@@ -923,7 +980,7 @@ export default function HomePage() {
                     className="border-0 rounded-none"
                   />
                 </div>
-                <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-5">
+                <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-5 lg:p-10">
                   <div>
                     <div
                       className="h-1.5 w-14 rounded-full"
@@ -951,7 +1008,7 @@ export default function HomePage() {
                         <p className="font-heading text-xs font-bold uppercase tracking-wider text-[#202431]">
                           Work Delivered
                         </p>
-                        <ul className="mt-1.5 space-y-1">
+                        <ul className="mt-1.5 space-y-1.5">
                           {filteredWork[0].workCompleted.map((pt) => (
                             <li key={pt} className="flex items-start gap-2">
                               <Check
@@ -970,7 +1027,7 @@ export default function HomePage() {
                     <p className="text-xs text-[#596579]">{filteredWork[0].verifiedOutcomeNote}</p>
                     <Link
                       to={filteredWork[0].linkedServicePath}
-                      className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#1838E8] hover:underline"
+                      className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-[#1838E8] hover:underline"
                     >
                       <span>{filteredWork[0].linkedServiceLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -979,16 +1036,16 @@ export default function HomePage() {
                 </div>
               </article>
 
-              {/* Horizontal Scrollable / Asymmetric Secondary Gallery */}
+              {/* Secondary Gallery: Single-col Mobile, 2-col Tablet, Asymmetric 7/5 Desktop */}
               {filteredWork.length > 1 && (
-                <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory lg:grid lg:grid-cols-12 lg:overflow-visible lg:pb-0">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12">
                   {filteredWork.slice(1).map((project, idx) => {
                     const colSpan =
                       idx % 2 === 0 ? 'lg:col-span-7' : 'lg:col-span-5';
                     return (
                       <article
                         key={project.id}
-                        className={`group flex min-w-[300px] snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white sm:min-w-[420px] lg:min-w-0 ${colSpan}`}
+                        className={`group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white ${colSpan}`}
                       >
                         <div>
                           <div className="relative">
@@ -1004,7 +1061,7 @@ export default function HomePage() {
                             />
                           </div>
 
-                          <div className="p-6 sm:p-7">
+                          <div className="p-5 sm:p-7">
                             <p className="text-xs font-bold uppercase tracking-wider text-[#596579]">
                               {project.industry} · {project.cityContext}
                             </p>
@@ -1020,11 +1077,11 @@ export default function HomePage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-4 border-t border-[#E5EAF2] px-6 py-4 sm:px-7">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5EAF2] px-5 py-4 sm:px-7">
                           <span className="text-xs text-[#596579]">{project.clientLabel}</span>
                           <Link
                             to={project.linkedServicePath}
-                            className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-[#1838E8] hover:underline whitespace-nowrap shrink-0"
+                            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold uppercase tracking-wide text-[#1838E8] hover:underline whitespace-nowrap shrink-0"
                           >
                             <span>View Service</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1041,7 +1098,7 @@ export default function HomePage() {
           <div className="mt-10 text-center" data-reveal>
             <Link
               to="/work"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#202431] bg-white px-7 py-3 text-sm font-bold uppercase tracking-wide text-[#202431] transition-colors hover:bg-[#202431] hover:text-white"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#202431] bg-white px-7 py-3 text-sm font-bold uppercase tracking-wide text-[#202431] transition-colors hover:bg-[#202431] hover:text-white"
             >
               <span>Open Full Portfolio Page</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1050,12 +1107,95 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
+      {/* SECTION 05 — BRAND MANIFESTO */}
+      <RevealSection
+        id="brand-manifesto"
+        className="scroll-mt-20 bg-[#F5F8FC] py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl" data-reveal>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF6548] sm:text-sm">
+              05 · Brand Manifesto
+            </p>
+            <h2 className="type-h2 mt-3 text-[#202431]">
+              <span className="block">WE DON&apos;T JUST RUN ADS.</span>
+              <span className="mt-1 block">
+                WE UNDERSTAND{' '}
+                <span className="highlight-lime inline-block text-[#101D35]">
+                  <TypewriterText
+                    text="WHO THEY ARE FOR."
+                    triggerOnView
+                    speedMs={26}
+                    cursorColorClass="bg-[#1838E8]"
+                  />
+                </span>
+              </span>
+            </h2>
+          </div>
+
+          {/* Colour Blocks + Photographic Cutouts */}
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 lg:grid-cols-12" data-reveal>
+            <div className="flex flex-col justify-between rounded-2xl bg-[#1838E8] p-6 text-white sm:p-9 lg:col-span-4">
+              <div>
+                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#A5E65A]">
+                  01 · Customer Understanding
+                </span>
+                <h3 className="mt-4 font-heading text-xl font-extrabold leading-snug text-white sm:text-2xl">
+                  We understand who you want to reach.
+                </h3>
+              </div>
+              <p className="mt-5 text-sm leading-relaxed text-white/85 sm:mt-6 sm:text-base">
+                Before writing a headline or choosing a placement, we study what makes your real
+                buyer stop, trust, and enquire.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-[#FF6548] text-white sm:grid-cols-2 lg:col-span-4">
+              <div className="flex flex-col justify-between p-6 sm:p-7">
+                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#101D35]">
+                  02 · Creative Advertising
+                </span>
+                <h3 className="mt-4 font-heading text-xl font-extrabold leading-snug text-white sm:text-2xl">
+                  Creative that gets attention.
+                </h3>
+                <p className="mt-4 text-sm leading-relaxed text-white/90">
+                  Visuals and hooks tailored for Indian feeds, built around clarity instead of noise.
+                </p>
+              </div>
+              <div className="w-full">
+                <MediaFrame
+                  src={IMAGES.weddingVenue}
+                  alt="Creative hospitality campaign visual"
+                  aspectClass="aspect-[16/10] sm:h-full sm:aspect-auto"
+                  className="border-0 rounded-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl bg-[#8657E8] p-6 text-white sm:p-9 lg:col-span-4">
+              <div>
+                <span className="font-heading text-xs font-extrabold uppercase tracking-widest text-[#A5E65A]">
+                  03 · Business Growth
+                </span>
+                <h3 className="mt-4 font-heading text-xl font-extrabold leading-snug text-white sm:text-2xl">
+                  Marketing that works harder.
+                </h3>
+              </div>
+              <p className="mt-5 text-sm leading-relaxed text-white/85 sm:mt-6 sm:text-base">
+                Every ad connects smoothly to conversion-ready pages and structured sales follow-ups
+                so enquiries become customers.
+              </p>
+            </div>
+          </div>
+        </div>
+      </RevealSection>
+
       {/* SECTION 06 — WE KNOW YOUR CUSTOMER (Electric Blue Full-Colour Section) */}
       <RevealSection
         id="we-know-your-customer"
-        className="bg-[#1838E8] py-16 text-white sm:py-20 lg:py-24"
+        className="scroll-mt-20 bg-[#1838E8] py-14 text-white sm:py-20 lg:py-24"
       >
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl" data-reveal>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#A5E65A] sm:text-sm">
               06 · We Know Your Customer
@@ -1073,7 +1213,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12" data-reveal>
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-12" data-reveal>
             {/* 6 Audience Lenses */}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-5">
               {AUDIENCE_FACTORS.map((factor, idx) => {
@@ -1082,8 +1222,9 @@ export default function HomePage() {
                   <button
                     key={factor.key}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setActiveAudienceIndex(idx)}
-                    className={`flex min-h-[68px] flex-col justify-center rounded-xl border p-4 text-left transition-colors ${
+                    className={`flex min-h-[64px] flex-col justify-center rounded-xl border p-4 text-left transition-colors ${
                       isSelected
                         ? 'border-[#A5E65A] bg-[#A5E65A] text-[#101D35]'
                         : 'border-white/20 bg-white/[0.06] text-white hover:bg-white/[0.12]'
@@ -1100,7 +1241,7 @@ export default function HomePage() {
 
             {/* Active Audience Strategy Card + Photography */}
             <div className="grid grid-cols-1 overflow-hidden rounded-2xl bg-white text-[#202431] sm:grid-cols-12 lg:col-span-7">
-              <div className="flex flex-col justify-between p-7 sm:col-span-7 sm:p-8">
+              <div className="flex flex-col justify-between p-5 sm:col-span-7 sm:p-8">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeAudience.key}
@@ -1119,7 +1260,7 @@ export default function HomePage() {
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="mt-6 rounded-xl bg-[#F5F8FC] p-4 border border-[#E5EAF2]">
+                <div className="mt-6 rounded-xl border border-[#E5EAF2] bg-[#F5F8FC] p-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-[#FF6548]">
                     How This Shapes Your Ad
                   </p>
@@ -1142,9 +1283,12 @@ export default function HomePage() {
         </div>
       </RevealSection>
 
-      {/* SECTION 07 — THE GROWTH SYSTEM (Animated Connected 6-Step Journey) */}
-      <RevealSection className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      {/* SECTION 07 — THE GROWTH SYSTEM (Responsive Timeline: Vertical Mobile / Horizontal Desktop) */}
+      <RevealSection
+        id="growth-system"
+        className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl" data-reveal>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8657E8] sm:text-sm">
               07 · The Growth System
@@ -1159,18 +1303,27 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="relative mt-14" data-reveal>
-            {/* Connecting Line on Desktop */}
+          <div className="relative mt-10 sm:mt-14" data-reveal>
+            {/* Horizontal Connecting Line on Desktop */}
             <div
               aria-hidden="true"
               className="absolute top-6 right-8 left-8 hidden h-[2px] bg-gradient-to-r from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] lg:block"
             />
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
+            {/* Vertical Connecting Line on Mobile (Single Column) */}
+            <div
+              aria-hidden="true"
+              className="absolute top-6 bottom-6 left-5 w-[2px] bg-gradient-to-b from-[#1838E8] via-[#FF6548] via-[#8657E8] to-[#A5E65A] sm:hidden"
+            />
+
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 sm:gap-8 lg:grid-cols-6 lg:gap-6">
               {GROWTH_JOURNEY.map((step) => (
-                <div key={step.num} className="relative flex flex-col">
+                <div
+                  key={step.num}
+                  className="relative flex items-start gap-4 sm:flex-col sm:items-stretch sm:gap-0"
+                >
                   <div
-                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full font-heading text-sm font-extrabold text-white tabular-nums shadow-sm"
+                    className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-heading text-xs font-extrabold text-white tabular-nums shadow-sm sm:h-12 sm:w-12 sm:text-sm"
                     style={{
                       backgroundColor: step.color,
                       color: step.color === '#A5E65A' ? '#101D35' : '#FFFFFF',
@@ -1178,10 +1331,14 @@ export default function HomePage() {
                   >
                     {step.num.replace('.', '')}
                   </div>
-                  <h3 className="mt-5 font-heading text-lg font-extrabold leading-snug text-[#202431]">
-                    {step.num} {step.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#596579]">{step.detail}</p>
+                  <div className="min-w-0 flex-1 sm:mt-5">
+                    <h3 className="font-heading text-base font-extrabold leading-snug text-[#202431] sm:text-lg">
+                      {step.num} {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#596579] sm:mt-2.5">
+                      {step.detail}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1190,8 +1347,11 @@ export default function HomePage() {
       </RevealSection>
 
       {/* SECTION 08 — CRM & SALES MANAGEMENT (Realistic Conceptual Pipeline Visual) */}
-      <RevealSection id="crm-sales" className="bg-[#F5F8FC] py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      <RevealSection
+        id="crm-sales"
+        className="scroll-mt-20 bg-[#F5F8FC] py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start" data-reveal>
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1838E8] sm:text-sm">
@@ -1206,36 +1366,36 @@ export default function HomePage() {
                 visible.
               </p>
 
-              <div className="mt-7 grid grid-cols-2 gap-3 text-sm font-semibold text-[#202431]">
-                <div className="flex items-center gap-2 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
-                  <UserCheck className="h-4 w-4 text-[#1838E8]" aria-hidden="true" />
+              <div className="mt-7 grid grid-cols-1 gap-3 text-sm font-semibold text-[#202431] sm:grid-cols-2">
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
+                  <UserCheck className="h-4 w-4 shrink-0 text-[#1838E8]" aria-hidden="true" />
                   <span>Lead tracking</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
-                  <Bell className="h-4 w-4 text-[#FF6548]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
+                  <Bell className="h-4 w-4 shrink-0 text-[#FF6548]" aria-hidden="true" />
                   <span>Follow-up reminders</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
-                  <Clock className="h-4 w-4 text-[#8657E8]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
+                  <Clock className="h-4 w-4 shrink-0 text-[#8657E8]" aria-hidden="true" />
                   <span>Sales pipeline</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
-                  <FileText className="h-4 w-4 text-[#101D35]" aria-hidden="true" />
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#E5EAF2] bg-white p-3.5">
+                  <FileText className="h-4 w-4 shrink-0 text-[#101D35]" aria-hidden="true" />
                   <span>Customer records</span>
                 </div>
               </div>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   to="/services/crm-sales-automation"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#101D35] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-white hover:bg-[#1838E8]"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#101D35] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-white hover:bg-[#1838E8]"
                 >
                   <span>Explore CRM Systems</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/services/lead-management"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#E5EAF2] bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#202431] hover:border-[#202431]"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#E5EAF2] bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#202431] hover:border-[#202431]"
                 >
                   <span>Lead Management</span>
                 </Link>
@@ -1243,13 +1403,13 @@ export default function HomePage() {
             </div>
 
             {/* Realistic Conceptual CRM Workspace Preview (Explicitly labeled conceptual) */}
-            <div className="rounded-2xl border border-[#E5EAF2] bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5EAF2] pb-4">
-                <div>
+            <div className="min-w-0 rounded-2xl border border-[#E5EAF2] bg-white p-4 shadow-sm sm:p-8 lg:col-span-7">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#E5EAF2] pb-4 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="min-w-0">
                   <p className="font-heading text-base font-bold text-[#202431]">
                     Conceptual Sales Pipeline &amp; Follow-Up Structure
                   </p>
-                  <p className="text-xs text-[#596579]">
+                  <p className="mt-0.5 text-xs text-[#596579]">
                     Illustrative workflow layout showing how Supreme Ads structures incoming enquiries
                   </p>
                 </div>
@@ -1261,7 +1421,7 @@ export default function HomePage() {
                         key={tab}
                         type="button"
                         onClick={() => setCrmFilter(tab)}
-                        className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                           crmFilter === tab
                             ? 'bg-[#1838E8] text-white'
                             : 'bg-[#F5F8FC] text-[#596579] hover:text-[#202431]'
@@ -1281,27 +1441,27 @@ export default function HomePage() {
                     className="rounded-xl border border-[#E5EAF2] bg-[#F5F8FC]/60 p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="font-heading text-sm font-bold text-[#202431]">
+                      <div className="min-w-0">
+                        <p className="font-heading text-sm font-bold text-[#202431] break-words">
                           {row.contact}
                         </p>
-                        <p className="text-xs text-[#596579]">
+                        <p className="mt-0.5 text-xs text-[#596579] break-words">
                           {row.companyOrContext} · {row.source}
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#1838E8]">{row.status}</span>
+                      <span className="shrink-0 text-xs font-bold text-[#1838E8]">{row.status}</span>
                     </div>
 
                     <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#E5EAF2] pt-3 text-xs text-[#596579] sm:grid-cols-3">
-                      <div>
+                      <div className="break-words">
                         <strong className="text-[#202431]">Team Owner: </strong>
                         {row.owner}
                       </div>
-                      <div>
+                      <div className="break-words">
                         <strong className="text-[#202431]">Reminder: </strong>
                         {row.reminder}
                       </div>
-                      <div>
+                      <div className="break-words">
                         <strong className="text-[#202431]">Activity: </strong>
                         {row.activity}
                       </div>
@@ -1315,8 +1475,11 @@ export default function HomePage() {
       </RevealSection>
 
       {/* SECTION 09 — WHY SUPREME ADS (Bold Charcoal Editorial Composition — Not Cards) */}
-      <RevealSection className="bg-[#202431] py-16 text-white sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      <RevealSection
+        id="why-supreme-ads"
+        className="scroll-mt-20 bg-[#202431] py-14 text-white sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12" data-reveal>
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#FF6548] sm:text-sm">
@@ -1333,15 +1496,15 @@ export default function HomePage() {
               {WHY_STATEMENTS.map((item) => (
                 <div
                   key={item.num}
-                  className="flex items-baseline gap-5 py-5 sm:gap-8 sm:py-6"
+                  className="flex items-baseline gap-4 py-5 sm:gap-8 sm:py-6"
                 >
                   <span
-                    className="font-heading text-base font-extrabold tabular-nums sm:text-lg"
+                    className="shrink-0 font-heading text-sm font-extrabold tabular-nums sm:text-lg"
                     style={{ color: item.color }}
                   >
                     {item.num}
                   </span>
-                  <p className="font-heading text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-[28px]">
+                  <p className="font-heading text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-[28px]">
                     {item.text}
                   </p>
                 </div>
@@ -1352,16 +1515,19 @@ export default function HomePage() {
       </RevealSection>
 
       {/* SECTION 10 — FINAL CTA (Bold Multi-Colour Editorial Composition) */}
-      <RevealSection className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-6 lg:px-8">
+      <RevealSection
+        id="start-today"
+        className="scroll-mt-20 bg-white py-14 sm:py-20 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div
             data-reveal
-            className="relative overflow-hidden rounded-3xl bg-[#101D35] p-8 text-white sm:p-12 lg:p-16"
+            className="relative overflow-hidden rounded-3xl bg-[#101D35] p-6 text-white sm:p-12 lg:p-16"
           >
             {/* Multi-Colour Editorial Aura */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-16 h-80 w-80 rounded-full opacity-80 blur-3xl sm:h-[420px] sm:w-[420px]"
+              className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full opacity-80 blur-3xl sm:h-[420px] sm:w-[420px]"
               style={{
                 background:
                   'radial-gradient(circle, #FF6548 0%, #8657E8 45%, #1838E8 80%, transparent 100%)',
@@ -1397,7 +1563,7 @@ export default function HomePage() {
               <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#A5E65A] px-8 py-3.5 text-sm font-extrabold uppercase tracking-wide text-[#101D35] transition-colors hover:bg-[#95d64a] whitespace-nowrap"
+                  className="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#A5E65A] px-8 py-3.5 text-sm font-extrabold uppercase tracking-wide text-[#101D35] transition-colors hover:bg-[#95d64a] whitespace-nowrap"
                 >
                   <span>LET&apos;S TALK</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1406,7 +1572,7 @@ export default function HomePage() {
                   href={buildWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 whitespace-nowrap"
+                  className="inline-flex min-h-[52px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 whitespace-nowrap"
                 >
                   <MessageCircle className="h-4 w-4 text-[#A5E65A]" aria-hidden="true" />
                   <span>{WHATSAPP_NUMBER_DISPLAY}</span>

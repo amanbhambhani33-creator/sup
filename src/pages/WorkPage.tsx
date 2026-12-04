@@ -161,10 +161,10 @@ export default function WorkPage() {
                   <span className="text-xs text-[#596579]">{project.verifiedOutcomeNote}</span>
                   <Link
                     to={project.linkedServicePath}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1838E8] hover:underline whitespace-nowrap"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-[#1838E8] hover:underline"
                   >
                     <span>{project.linkedServiceLabel}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

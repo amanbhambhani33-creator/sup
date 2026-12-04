@@ -22,6 +22,7 @@
     color: #101D35;
     background-color: #FFFFFF;
     scroll-behavior: smooth;
+    scroll-padding-top: 84px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -45,15 +46,15 @@
 
 /* Editorial Display Type Scale (clamp)
    Mobile -> Desktop:
-   Hero: 38-48px -> 64-84px
-   Main Headings: 30-38px -> 44-60px
+   Hero: 34-46px -> 64-82px
+   Main Headings: 28-36px -> 44-58px
    Secondary Headings: 19-23px -> 24-30px
    Body: 16-17px -> 17-18px
 */
 .type-hero {
   font-family: var(--font-heading);
-  font-size: clamp(2.375rem, 3.6vw + 1.35rem, 5.125rem);
-  line-height: 1.02;
+  font-size: clamp(2.125rem, 3.8vw + 1.28rem, 5.125rem);
+  line-height: 1.03;
   letter-spacing: -0.035em;
   font-weight: 800;
   text-wrap: balance;
@@ -61,8 +62,8 @@
 
 .type-h1-page {
   font-family: var(--font-heading);
-  font-size: clamp(2.125rem, 2.5vw + 1.25rem, 3.875rem);
-  line-height: 1.06;
+  font-size: clamp(1.875rem, 2.6vw + 1.2rem, 3.875rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   font-weight: 800;
   text-wrap: balance;
@@ -70,8 +71,8 @@
 
 .type-h2 {
   font-family: var(--font-heading);
-  font-size: clamp(1.875rem, 2vw + 1.2rem, 3.625rem);
-  line-height: 1.08;
+  font-size: clamp(1.6875rem, 2.1vw + 1.18rem, 3.625rem);
+  line-height: 1.1;
   letter-spacing: -0.025em;
   font-weight: 800;
   text-wrap: balance;
@@ -80,7 +81,7 @@
 .type-h3 {
   font-family: var(--font-heading);
   font-size: clamp(1.1875rem, 0.65vw + 1rem, 1.875rem);
-  line-height: 1.22;
+  line-height: 1.24;
   letter-spacing: -0.015em;
   font-weight: 700;
 }

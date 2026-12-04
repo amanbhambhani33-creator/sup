@@ -96,10 +96,10 @@ export default function ServiceDetailPage() {
               <h1 className="type-h1-page mt-3 text-[#202431]">{service.heroHeading}</h1>
               <p className="type-body mt-5 text-[#596579]">{service.heroSummary}</p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-7 py-3 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
                   style={{ backgroundColor: accent }}
                 >
                   <span>Let&apos;s Talk Growth</span>
@@ -111,7 +111,7 @@ export default function ServiceDetailPage() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#202431] bg-white px-5 py-3 text-sm font-bold text-[#202431] hover:bg-[#F5F8FC]"
+                  className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#202431] bg-white px-5 py-3 text-sm font-bold text-[#202431] hover:bg-[#F5F8FC]"
                 >
                   <MessageCircle className="h-4 w-4 text-[#1838E8]" aria-hidden="true" />
                   <span>{WHATSAPP_NUMBER_DISPLAY}</span>
