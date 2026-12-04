@@ -26,6 +26,11 @@ export interface ServicePageContent {
     answer: string;
   }>;
   relatedPaths: string[];
+  guideLink?: {
+    label: string;
+    description: string;
+    path: string;
+  };
 }
 
 export const SERVICE_PAGES: Record<string, ServicePageContent> = {
@@ -34,17 +39,17 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/meta-ads',
     title: 'Meta Ads',
     category: 'Performance Advertising',
-    seoTitle: 'Meta Ads Agency India — Facebook & Instagram Ads | Supreme Ads',
+    seoTitle: 'Meta Ads Agency India — Affordable Facebook & Instagram Ads | Supreme Ads',
     seoDescription:
-      'Result-driven Facebook and Instagram advertising for Indian businesses. We research your customer, craft clear creatives, and optimize Meta Ads for real enquiries and sales.',
-    kicker: 'Facebook & Instagram Performance Advertising',
+      'Facebook and Instagram advertising agency for Indian businesses. Structured Meta Ads management, small-budget creative testing, and conversion tracking built for real sales.',
+    kicker: 'Facebook & Instagram Advertising Agency',
     heroHeading: 'Meta Ads built around how your customer actually buys.',
     heroSummary:
       'Running ads on Facebook and Instagram is easy. Reaching people who genuinely need what you sell—and turning their attention into enquiries or orders—requires deep customer understanding.',
     customerTruth:
       'Most Meta Ad budgets are wasted on broad, generic messaging that attracts curiosity clicks instead of serious buyers. We start by mapping what your buyer cares about before designing a single creative.',
     whoIsItFor: [
-      'Service businesses looking for consistent daily enquiries',
+      'Small and growing businesses seeking affordable Facebook Ads management',
       'Real estate, wedding, and local hospitality brands needing city-specific reach',
       'D2C and e-commerce brands scaling catalog and product-page purchases',
       'B2B companies targeting business owners and procurement decision-makers',
@@ -58,9 +63,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
       },
       {
         number: '02',
-        title: 'Creative Direction & Testing',
+        title: 'Creative Direction & Low-Budget Testing',
         detail:
-          'Structured production of static visuals, carousel explainers, and short-form Reels designed for thumb-stopping clarity in English and regional markets.',
+          'Structured production of static visuals, carousel explainers, and short-form Reels tested efficiently before scaling spend.',
       },
       {
         number: '03',
@@ -80,12 +85,12 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     indianMarketNuance:
       'Indian buyers evaluate trust quickly on mobile screens. Whether targeting Delhi NCR, Mumbai, Bengaluru, or Tier-2 hubs like Pune and Ahmedabad, clear pricing cues, honest visuals, and instant WhatsApp continuity consistently outperform flashy ad copy.',
     image: IMAGES.heroStudio,
-    imageAlt: 'Performance marketing team planning Meta Ads creative strategy in a bright studio',
+    imageAlt: 'Meta Ads agency team planning Facebook and Instagram advertising strategy in India',
     faqs: [
       {
-        question: 'How soon can Meta Ads start generating enquiries for my business?',
+        question: 'Can small businesses start with low-budget Facebook advertising?',
         answer:
-          'Once your campaign strategy, creatives, and tracking are approved, ads typically go live within 5 to 7 working days and begin bringing initial enquiries in the first week as the algorithm learns.',
+          'Yes. Instead of spreading a small budget thinly across too many campaigns, we focus on one clear offer, city catchment, and two or three creative angles so Meta gathers reliable learning without wasted spend.',
       },
       {
         question: 'Do you manage both Facebook and Instagram ads together?',
@@ -106,33 +111,33 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/lead-generation',
     title: 'Lead Generation',
     category: 'Performance Advertising',
-    seoTitle: 'Lead Generation Agency India — Quality Enquiries That Convert | Supreme Ads',
+    seoTitle: 'Affordable Lead Generation Agency India — Qualified Enquiries | Supreme Ads',
     seoDescription:
-      'Generate qualified customer enquiries, not junk leads. Supreme Ads builds Meta Ads, landing pages, and lead qualification flows for Indian businesses.',
-    kicker: 'Enquiry Architecture & Qualification',
+      'Affordable Facebook and Instagram lead generation services for small and local Indian businesses. Capture qualified customer enquiries with clear qualification and CRM follow-up.',
+    kicker: 'Affordable Lead Generation & Enquiry Qualification',
     heroHeading: 'Stop chasing junk leads. Build a steady pipeline of serious buyers.',
     heroSummary:
-      'A cheap lead that never picks up the phone costs more than a qualified enquiry that converts. We design lead generation systems focused on intent, clarity, and sales readiness.',
+      'A cheap click that never picks up the phone costs more than a qualified enquiry that converts. We build cost-efficient Facebook and Instagram lead generation systems for small, local, and growing Indian businesses.',
     customerTruth:
-      'When an ad promises something vague, anyone taps it. When an ad explains who the service is for and asks one or two thoughtful qualifying questions, your sales team speaks to people who actually want to buy.',
+      'When an ad promises something vague, anyone taps it. When an ad explains who the service is for and asks thoughtful qualifying questions, your sales team speaks to people who actually want to buy.',
     whoIsItFor: [
-      'Real estate developers and channel partners seeking site visits',
-      'Clinics, education institutes, and local service founders',
-      'Event, wedding, and venue owners booking high-value dates',
-      'B2B service providers and manufacturers seeking verified enquiries',
+      'Small and local businesses looking for consistent, qualified customer enquiries',
+      'Real estate developers and channel partners seeking verified buyer calls',
+      'Clinics, education institutes, and retail showrooms growing city demand',
+      'B2B service providers and manufacturers seeking verified business enquiries',
     ],
     whatWeDo: [
       {
         number: '01',
         title: 'Intent-First Ad Messaging',
         detail:
-          'Clear ad copy that sets accurate expectations around location, service scope, and typical investment before the user clicks.',
+          'Clear ad copy that sets accurate expectations around location, service scope, and budget range before the user clicks.',
       },
       {
         number: '02',
         title: 'Custom Lead Forms & Landing Pages',
         detail:
-          'Higher-intent Instant Forms with custom qualifying questions or dedicated fast-loading landing pages tailored to your buyer.',
+          'Higher-intent Facebook and Instagram Instant Forms with qualifying questions or dedicated mobile landing pages.',
       },
       {
         number: '03',
@@ -142,27 +147,32 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
       },
       {
         number: '04',
-        title: 'Lead Quality Feedback Loops',
+        title: 'Cost-Efficiency & Lead Quality Reviews',
         detail:
-          'We review closed-won and junk-lead patterns with your sales team every week to sharpen targeting.',
+          'We evaluate enquiry quality—not vanity click volume—alongside your sales team every week to protect your ad spend.',
       },
     ],
     growthConnection:
-      'Lead generation only succeeds when paired with Lead Management and CRM tracking. We help connect every incoming enquiry straight to your sales pipeline.',
+      'Affordable lead generation only works when paired with Lead Management and fast follow-up. We connect every incoming enquiry straight to your sales pipeline.',
     indianMarketNuance:
-      'Across Indian metro cities like Mumbai, Delhi, Hyderabad, and Bengaluru, buyers prefer quick WhatsApp confirmation before taking a phone call. Designing around that natural behaviour dramatically raises contact rates.',
+      'Across Indian metro cities and regional hubs, buyers prefer quick WhatsApp confirmation before taking a phone call. Designing around that natural behaviour lifts contact rates and keeps acquisition cost practical.',
     image: IMAGES.heroStudio,
-    imageAlt: 'Marketing strategists reviewing lead qualification funnels in modern office',
+    imageAlt: 'Affordable lead generation specialists structuring customer enquiry funnels in India',
     faqs: [
       {
-        question: 'Why do many businesses complain about poor lead quality from ads?',
+        question: 'Do you guarantee a fixed number of leads or a fixed cost per lead?',
         answer:
-          'Most agencies optimize purely for the lowest cost per lead using one-tap autofill forms. Without qualifying questions, clear creative framing, and fast follow-up, sales teams end up calling people who barely remember clicking.',
+          'No honest agency can guarantee a fixed lead count or identical cost per lead across every city and niche, because auction competition, creative fatigue, and budget vary. We focus on transparent reporting, qualification filters, and improving your cost per qualified customer conversation.',
+      },
+      {
+        question: 'How do you keep lead generation affordable for small or local businesses?',
+        answer:
+          'We tighten geographic radius targeting, cut broad non-buyer placements, use plain qualifying questions to filter out casual clicks, and connect enquiries to rapid WhatsApp follow-ups so fewer leads go cold.',
       },
       {
         question: 'Should we use Meta Instant Forms or a landing page?',
         answer:
-          'Both work in different situations. Instant Forms with custom questions are great for fast mobile volume, while landing pages work better when buyers need to review photos, packages, or project specs before enquiring.',
+          'Both work in different situations. Instant Forms with custom questions are effective for fast mobile enquiry flow, while landing pages work better when buyers need to review photos, packages, or project specs before enquiring.',
       },
     ],
     relatedPaths: ['/services/meta-ads', '/services/lead-management', '/services/crm-sales-automation'],
@@ -173,66 +183,77 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/real-estate-marketing',
     title: 'Real Estate Marketing',
     category: 'Industry Verticals',
-    seoTitle: 'Real Estate Lead Generation & Marketing Agency India | Supreme Ads',
+    seoTitle: 'Real Estate Lead Generation Agency & Property Meta Ads India | Supreme Ads',
     seoDescription:
-      'Generate verified homebuyer enquiries and site visits for residential, commercial, and plotted real estate projects across India with Meta Ads and CRM automation.',
-    kicker: 'Site Visits, Project Launches & Buyer Pipelines',
+      'Property lead generation services for builders, developers, channel partners, and property dealers. Qualified residential and commercial real estate enquiries via Meta Ads and CRM.',
+    kicker: 'Real Estate Project Marketing & Property Buyer Leads',
     heroHeading: 'Turn property interest into scheduled site visits and bookings.',
     heroSummary:
-      'Real estate buyers do not make decisions overnight. We build full-funnel property marketing systems that attract genuine homebuyers and investors, qualify budgets, and organize follow-ups for your sales team.',
+      'Property buyers do not decide overnight. We plan residential and commercial real estate Meta Ads campaigns that attract genuine homebuyers and investors, qualify location and budget upfront, and connect every lead to disciplined sales follow-up.',
     customerTruth:
-      'A 3BHK family buyer in Gurugram or Pune asks very different questions than a commercial investor in Mumbai or Hyderabad. Segmenting campaigns by buyer motivation brings far better site-visit turnouts.',
+      'A 3BHK family buyer in Gurugram or Pune asks very different questions than a commercial investor in Mumbai or Noida. Planning campaigns around buyer intent, project stage, and budget bracket brings stronger site-visit turnouts.',
     whoIsItFor: [
-      'Residential apartment and villa developers',
-      'Plotted development and farmhouse land projects',
-      'Commercial retail, SCO, and office space developers',
-      'Authorized real estate channel partners and advisory desks',
+      'Residential builders, township developers, and villa projects',
+      'Commercial real estate, SCO, retail, and office space developers',
+      'Real estate channel partners, brokers, and property dealers',
+      'Plotted developments and luxury launch marketing teams',
     ],
     whatWeDo: [
       {
         number: '01',
-        title: 'Micro-Market & Radius Targeting',
+        title: 'Project Campaign Planning & Micro-Market Targeting',
         detail:
-          'Precision campaigns covering local corridors, business hubs, and NRI buyer pockets looking for appreciation or end-use homes.',
+          'We plan ad sets around project configuration, possession stage, and catchment corridors—separating local end-user families, office commuters, and investor or NRI pockets.',
       },
       {
         number: '02',
-        title: 'Project Landing Pages & Brochures',
+        title: 'Location & Budget-Aware Strategy',
         detail:
-          'Clean mobile pages highlighting location advantages, unit configurations, possession status, and RERA transparency.',
+          'Location competitiveness and monthly ad budget dictate campaign structure. Tighter budgets focus on one flagship configuration and pin-code corridor before expanding to broader markets.',
       },
       {
         number: '03',
-        title: 'Qualification & Site-Visit Workflows',
+        title: 'Qualified Lead Forms, Project Pages & Follow-Up Sync',
         detail:
-          'Pre-screening configuration preference and budget range before assigning leads directly into your CRM or sales desk.',
+          'Pre-screening budget range, configuration preference, and timeline via custom Meta Lead Forms or RERA-clear project pages, then syncing every property enquiry directly into CRM follow-up stages.',
       },
       {
         number: '04',
-        title: 'Long-Cycle Follow-Up Automation',
+        title: 'Evaluating Performance Beyond Cost Per Lead',
         detail:
-          'Structured WhatsApp and CRM reminders for prospects who take 30 to 90 days to schedule a physical project visit.',
+          'We evaluate real estate Facebook and Instagram ads by contact rate, qualified buyer ratio, and scheduled site visits—not just raw form count.',
       },
     ],
     growthConnection:
-      'Real estate teams lose deals when weekend enquiries sit uncalled on Monday. Our CRM and Lead Management setup ensures instant response and clear site-visit tracking.',
+      'Real estate sales teams lose bookings when weekend property enquiries wait until Monday afternoon. Connecting ads directly into CRM workflows improves response speed, reminder discipline, and site-visit conversions.',
     indianMarketNuance:
-      'Whether launching along Dwarka Expressway in Gurugram, Noida Expressway, Whitefield in Bengaluru, or Baner in Pune, buyers care deeply about commute reality, builder credibility, and transparent pricing slabs.',
+      'Whether marketing residential or commercial projects in Delhi NCR, Gurugram, Noida, Mumbai, Bengaluru, Hyderabad, or Pune, buyers respond to clear starting price slabs, commute reality, and builder credibility.',
     image: IMAGES.realEstate,
-    imageAlt: 'Modern Indian luxury residential apartment building with landscaped gardens',
+    imageAlt: 'Residential and commercial real estate project marketing in India',
     faqs: [
       {
-        question: 'How do you reduce non-serious real estate enquiries?',
+        question: 'How do location and budget affect a real estate Meta Ads strategy?',
         answer:
-          'We state clear configuration and starting price context in the ad creative, use multi-step qualification questions, and pair forms with dedicated project pages so only interested buyers submit details.',
+          'High-competition hubs like Gurugram, Noida, and Mumbai typically carry higher ad auction costs than Tier-2 corridors. Matching your budget to the right radius and number of configurations ensures campaigns exit the learning phase cleanly.',
       },
       {
-        question: 'Can you integrate property leads directly with our CRM?',
+        question: 'Can channel partners and property dealers also use Facebook Ads for leads?',
         answer:
-          'Yes. We connect Meta Lead Ads and landing page forms directly into your CRM or sales desk with instant WhatsApp acknowledgements.',
+          'Yes. Channel partners and property dealers can attract exclusive project enquiries when ads state clear configuration details, possession status, and location corridors alongside qualifying budget questions.',
+      },
+      {
+        question: 'How should real estate teams evaluate property lead generation performance?',
+        answer:
+          'Track three layers together: ad cost per enquiry, percentage of buyers reachable with matching budgets, and actual weekend site visits scheduled or completed.',
       },
     ],
     relatedPaths: ['/services/lead-generation', '/services/crm-sales-automation', '/services/website-development'],
+    guideLink: {
+      label: 'Read Guide: Property Portals vs Facebook & Instagram Ads',
+      description:
+        'An independent comparison of buyer intent, shared vs exclusive property leads, and cost structure across 99acres, Magicbricks, and Meta Ads.',
+      path: '/insights/property-portals-vs-facebook-instagram-ads',
+    },
   },
 
   'event-marketing': {
@@ -240,9 +261,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/event-marketing',
     title: 'Event Marketing',
     category: 'Industry Verticals',
-    seoTitle: 'Event Marketing Agency India — Ticket Sales & Exhibitor Leads | Supreme Ads',
+    seoTitle: 'Event Marketing Agency India — Event Booking & Ticket Enquiries | Supreme Ads',
     seoDescription:
-      'Fill seats, sell passes, and attract sponsors or exhibitors for exhibitions, conferences, concerts, and corporate events across Indian cities.',
+      'Event marketing agency helping expos, conferences, concerts, and corporate events generate attendee registrations, ticket sales, and exhibitor booking enquiries across India.',
     kicker: 'Ticket Sales, Registrations & Exhibitor Enquiries',
     heroHeading: 'Build momentum and fill every seat before event day arrives.',
     heroSummary:
@@ -307,9 +328,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/wedding-lead-generation',
     title: 'Wedding Lead Generation',
     category: 'Industry Verticals',
-    seoTitle: 'Wedding Lead Generation Agency India — Venues, Planners & Couture | Supreme Ads',
+    seoTitle: 'Wedding Marketing Agency & Venue Lead Generation India | Supreme Ads',
     seoDescription:
-      'Consistent wedding enquiries for luxury banquet halls, destination resorts, wedding planners, decor studios, and bridal brands across India.',
+      'Dedicated wedding marketing agency for banquet halls, resorts, planners, and bridal brands. Capture qualified wedding venue and celebration booking enquiries across India.',
     kicker: 'Venues, Planners, Decor & Bridal Brands',
     heroHeading: 'Reach families actively planning their wedding dates.',
     heroSummary:
@@ -440,9 +461,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/b2b-marketing',
     title: 'B2B Marketing',
     category: 'Performance Advertising',
-    seoTitle: 'B2B Lead Generation & Marketing Agency India | Supreme Ads',
+    seoTitle: 'B2B Lead Generation Agency India — Industrial & Enterprise Leads | Supreme Ads',
     seoDescription:
-      'Generate qualified distributor, enterprise, and institutional enquiries for B2B manufacturers, SaaS, and service firms in India with structured CRM follow-ups.',
+      'B2B lead generation agency for Indian manufacturers, OEMs, SaaS, and corporate service firms. Generate qualified business enquiries supported by CRM pipeline tracking.',
     kicker: 'Enterprise, Industrial & Distributor Growth',
     heroHeading: 'Reach decision-makers and build a predictable B2B pipeline.',
     heroSummary:
@@ -507,10 +528,10 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/b2c-marketing',
     title: 'B2C Marketing',
     category: 'Performance Advertising',
-    seoTitle: 'B2C Marketing Agency India — Footfall, Appointments & Sales | Supreme Ads',
+    seoTitle: 'Retail Marketing Agency & Showroom Lead Generation India | Supreme Ads',
     seoDescription:
-      'Drive daily customer enquiries, showroom footfall, and local service bookings for clinics, retail, education, and consumer businesses across India.',
-    kicker: 'Showroom Footfall, Appointments & Consumer Enquiries',
+      'Retail store marketing, showroom lead generation, and local B2C customer acquisition for clinics, jewellery, furniture, education, and consumer businesses in India.',
+    kicker: 'Retail Store Marketing, Showroom Footfall & Local B2C Growth',
     heroHeading: 'Connect with local customers ready to visit, book, or enquire today.',
     heroSummary:
       'Consumer businesses grow when people in their city immediately understand what you offer and why they should choose you over nearby alternatives. We build consistent demand for clinics, retail, education, and consumer services.',
@@ -574,9 +595,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/d2c-ecommerce',
     title: 'D2C & E-commerce',
     category: 'Performance Advertising',
-    seoTitle: 'D2C & E-commerce Marketing Agency India | Supreme Ads',
+    seoTitle: 'D2C Marketing Agency & Ecommerce Meta Ads India | Supreme Ads',
     seoDescription:
-      'Scale profitable online sales for Indian D2C and e-commerce brands through Meta Ads, creative testing, conversion-focused product pages, and retention flows.',
+      'D2C marketing agency scaling online stores with ecommerce Meta Ads, creative testing, mobile storefront conversion clarity, and repeat-purchase CRM flows across India.',
     kicker: 'Online Store Growth, ROAS & Customer Retention',
     heroHeading: 'Build profitable D2C acquisition that goes beyond one-time discounts.',
     heroSummary:
@@ -775,9 +796,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/crm-sales-automation',
     title: 'CRM & Sales Automation',
     category: 'CRM & Sales Systems',
-    seoTitle: 'CRM & Sales Automation Services India | Supreme Ads',
+    seoTitle: 'CRM & Lead Follow-Up Systems, Pipeline & Automation India | Supreme Ads',
     seoDescription:
-      'Connect your ads, WhatsApp, and sales team with structured CRM and sales automation systems. Stop losing leads to slow follow-ups.',
+      'CRM, sales pipeline management, and marketing automation for Indian businesses. Connect ads and WhatsApp into organized follow-up workflows that convert leads into customers.',
     kicker: 'Pipeline Architecture & Automated Follow-Ups',
     heroHeading: 'Don’t just generate leads. Build the system that closes them.',
     heroSummary:
@@ -841,9 +862,9 @@ export const SERVICE_PAGES: Record<string, ServicePageContent> = {
     path: '/services/lead-management',
     title: 'Lead Management',
     category: 'CRM & Sales Systems',
-    seoTitle: 'Lead Management System & Workflow Services India | Supreme Ads',
+    seoTitle: 'Lead Management Services — Convert Business Leads Into Customers | Supreme Ads',
     seoDescription:
-      'Eliminate lead leakage, speed up first-response time, and organize every customer enquiry with structured lead management systems from Supreme Ads.',
+      'Structured lead management services to organize enquiries, accelerate first response, improve sales follow-ups, and convert leads into customers across India.',
     kicker: 'Speed-to-Lead, Qualification & Follow-Up Hygiene',
     heroHeading: 'Every enquiry tracked. Every follow-up accounted for.',
     heroSummary:

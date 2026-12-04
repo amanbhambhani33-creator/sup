@@ -493,16 +493,16 @@ export default function HomePage() {
   return (
     <>
       <PageSEO
-        title="Supreme Ads — We Turn Clicks Into Customers"
-        description="We know your customer. Supreme Ads is a creative performance marketing agency helping Indian businesses attract customers through Meta Ads, websites, and CRM systems."
+        title="Supreme Ads — Digital Marketing & Lead Generation Agency India"
+        description="Performance marketing and lead generation agency in India & Delhi NCR. Affordable Meta Ads, Facebook and Instagram advertising, real estate enquiries, websites, and CRM systems."
         path="/"
         schema={{
           '@context': 'https://schema.org',
           '@type': 'WebPage',
-          name: 'Supreme Ads — We Turn Clicks Into Customers',
+          name: 'Supreme Ads — Digital Marketing & Lead Generation Agency India',
           url: `${SITE_URL}/`,
           description:
-            'Creative performance marketing, Meta Ads, lead generation, website development, and CRM sales systems.',
+            'Digital marketing agency in India and Delhi NCR offering Meta Ads management, affordable lead generation, real estate marketing, websites, and CRM sales systems.',
         }}
       />
 

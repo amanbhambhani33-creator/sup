@@ -252,6 +252,27 @@ export default function ServiceDetailPage() {
                 Questions Indian business owners ask us about {service.title}.
               </p>
 
+              {service.guideLink && (
+                <div className="mt-8 rounded-2xl border border-[#E5EAF2] bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#FF6548]">
+                    Featured Comparison Guide
+                  </p>
+                  <p className="mt-2 font-heading text-base font-bold text-[#202431]">
+                    {service.guideLink.label}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#596579]">
+                    {service.guideLink.description}
+                  </p>
+                  <Link
+                    to={service.guideLink.path}
+                    className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-[#1838E8] hover:underline"
+                  >
+                    <span>Read Full Comparison</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+
               {related.length > 0 && (
                 <div className="mt-8 border-t border-[#E5EAF2] pt-6">
                   <p className="text-xs font-bold uppercase tracking-wider text-[#202431]">

@@ -9,6 +9,7 @@ import ServiceDetailPage from './pages/ServiceDetailPage';
 import WorkPage from './pages/WorkPage';
 import IndustriesPage from './pages/IndustriesPage';
 import ContactPage from './pages/ContactPage';
+import RealEstatePortalComparisonPage from './pages/RealEstatePortalComparisonPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -36,6 +37,10 @@ export default function App() {
               element={<Navigate to="/services/crm-sales-automation" replace />}
             />
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
+            <Route
+              path="/insights/property-portals-vs-facebook-instagram-ads"
+              element={<RealEstatePortalComparisonPage />}
+            />
             <Route path="/work" element={<WorkPage />} />
             <Route path="/industries" element={<IndustriesPage />} />
             <Route path="/contact" element={<ContactPage />} />
